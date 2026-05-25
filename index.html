@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Mini Frases Divertidas</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&display=swap" rel="stylesheet">
+
+<style>
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:'Fredoka', sans-serif;
+}
+
+body{
+background:linear-gradient(180deg,#dbeafe,#bfdbfe,#e0f2fe);
+min-height:100vh;
+padding:20px;
+display:flex;
+justify-content:center;
+align-items:center;
+}
+
+.game{
+width:100%;
+max-width:1000px;
+background:white;
+border-radius:35px;
+padding:35px;
+box-shadow:0 15px 40px rgba(0,0,0,0.12);
+text-align:center;
+}
+
+h1{
+font-size:3rem;
+color:#1e3a8a;
+margin-bottom:10px;
+}
+
+.subtitle{
+font-size:1.2rem;
+color:#475569;
+margin-bottom:25px;
+}
+
+.mode{
+background:#dbeafe;
+display:inline-block;
+padding:10px 22px;
+border-radius:20px;
+font-size:1.2rem;
+font-weight:bold;
+color:#1d4ed8;
+margin-bottom:25px;
+}
+
+.card{
+background:#f8fafc;
+border-radius:30px;
+padding:30px;
+border:4px dashed #93c5fd;
+min-height:350px;
+display:flex;
+flex-direction:column;
+justify-content:center;
+align-items:center;
+}
+
+.emoji{
+font-size:6rem;
+margin-bottom:20px;
+animation:bounce 1.5s infinite;
+}
+
+@keyframes bounce{
+0%{transform:translateY(0);}
+50%{transform:translateY(-10px);}
+100%{transform:translateY(0);}
+}
+
+.phrase{
+font-size:2.4rem;
+color:#0f172a;
+margin-bottom:25px;
+font-weight:600;
+line-height:1.4;
+}
+
+.buttons{
+display:flex;
+justify-content:center;
+gap:15px;
+flex-wrap:wrap;
+margin-top:20px;
+}
+
+.option-btn{
+padding:16px 28px;
+border:none;
+border-radius:18px;
+background:linear-gradient(180deg,#fde68a,#facc15);
+font-size:1.2rem;
+font-weight:bold;
+cursor:pointer;
+transition:0.25s;
+color:#111827;
+box-shadow:0 8px 15px rgba(0,0,0,0.1);
+}
+
+.option-btn:hover{
+transform:translateY(-4px) scale(1.03);
+}
+
+.control-btn{
+padding:16px 28px;
+border:none;
+border-radius:20px;
+background:linear-gradient(180deg,#2563eb,#1d4ed8);
+color:white;
+font-size:1.1rem;
+font-weight:bold;
+cursor:pointer;
+transition:0.25s;
+box-shadow:0 8px 15px rgba(37,99,235,0.25);
+}
+
+.control-btn:hover{
+transform:translateY(-4px);
+}
+
+.message{
+margin-top:25px;
+font-size:2rem;
+font-weight:bold;
+min-height:60px;
+color:#0f172a;
+}
+
+.score{
+margin-top:25px;
+font-size:1.4rem;
+font-weight:bold;
+color:#0f172a;
+}
+
+.star{
+position:fixed;
+font-size:2rem;
+animation:fall 3s linear forwards;
+pointer-events:none;
+z-index:999;
+}
+
+@keyframes fall{
+
+0%{
+transform:translateY(-100px) rotate(0deg);
+opacity:1;
+}
+
+100%{
+transform:translateY(900px) rotate(360deg);
+opacity:0;
+}
+
+}
+
+@media(max-width:700px){
+
+h1{
+font-size:2.3rem;
+}
+
+.phrase{
+font-size:1.8rem;
+}
+
+.emoji{
+font-size:4.5rem;
+}
+
+.option-btn,
+.control-btn{
+width:100%;
+}
+
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="game">
+
+<h1>🌟 Mini Frases Divertidas 🌟</h1>
+
+<p class="subtitle">
+Leia, complete, adivinhe e aprenda brincando!
+</p>
+
+<div class="mode" id="modeTitle">
+Complete a frase
+</div>
+
+<div class="card">
+
+<div class="emoji" id="emoji">
+👜
+</div>
+
+<div class="phrase" id="phrase">
+A mala no _____.
+</div>
+
+<div class="buttons" id="options"></div>
+
+</div>
+
+<div class="buttons" style="margin-top:25px;">
+
+<button class="control-btn" onclick="nextActivity()">
+➡️ Próxima
+</button>
+
+<button class="control-btn" onclick="hearPhrase()">
+🔊 Ouvir
+</button>
+
+</div>
+
+<div class="message" id="message"></div>
+
+<div class="score">
+⭐ Pontos: <span id="score">0</span>
+</div>
+
+</div>
+
+<script>
+
+const activities = [
+
+{
+type:"complete",
+mode:"Complete a frase",
+emoji:"👜🛋️",
+phrase:"A mala no _____.",
+answer:"sofá",
+options:["sofá","sino","mola"]
+},
+
+{
+type:"complete",
+mode:"Complete a frase",
+emoji:"🌀👜",
+phrase:"A mola na _____.",
+answer:"mala",
+options:["fila","mala","sino"]
+},
+
+{
+type:"image",
+mode:"Nomeie a figura",
+emoji:"🔔",
+phrase:"Qual é o nome da figura?",
+answer:"sino",
+options:["sino","fala","mina"]
+},
+
+{
+type:"image",
+mode:"Nomeie a figura",
+emoji:"👜",
+phrase:"Qual é o nome da figura?",
+answer:"mala",
+options:["mala","mola","lona"]
+},
+
+{
+type:"riddle",
+mode:"Adivinha",
+emoji:"👧🗣️",
+phrase:"Quem fala?",
+answer:"Nina",
+options:["Nina","mola","fifi"]
+},
+
+{
+type:"complete",
+mode:"Complete a frase",
+emoji:"👧🗣️",
+phrase:"A Nina _____.",
+answer:"fala",
+options:["fala","fila","mala"]
+},
+
+{
+type:"image",
+mode:"Nomeie a figura",
+emoji:"🎁",
+phrase:"Qual palavra combina com a figura?",
+answer:"mimo",
+options:["mimo","lona","sino"]
+},
+
+{
+type:"riddle",
+mode:"Adivinha",
+emoji:"🌀",
+phrase:"O que gira e pula?",
+answer:"mola",
+options:["mola","mala","fila"]
+},
+
+{
+type:"complete",
+mode:"Complete a frase",
+emoji:"👦🗣️",
+phrase:"O mano _____.",
+answer:"fala",
+options:["fala","sino","mina"]
+},
+
+{
+type:"image",
+mode:"Nomeie a figura",
+emoji:"⛺",
+phrase:"Qual é o nome da figura?",
+answer:"lona",
+options:["lona","mola","fala"]
+}
+
+];
+
+let current = 0;
+let score = 0;
+
+function speak(text){
+
+const speech =
+new SpeechSynthesisUtterance(text);
+
+speech.lang = "pt-BR";
+speech.rate = 0.85;
+speech.pitch = 1.1;
+
+speechSynthesis.speak(speech);
+
+}
+
+function loadActivity(){
+
+const act = activities[current];
+
+document.getElementById("modeTitle")
+.innerText = act.mode;
+
+document.getElementById("emoji")
+.innerText = act.emoji;
+
+document.getElementById("phrase")
+.innerText = act.phrase;
+
+document.getElementById("message")
+.innerHTML = "";
+
+const optionsDiv =
+document.getElementById("options");
+
+optionsDiv.innerHTML = "";
+
+act.options.forEach(option=>{
+
+const btn =
+document.createElement("button");
+
+btn.classList.add("option-btn");
+
+btn.innerText = option;
+
+btn.onclick = ()=>checkAnswer(option);
+
+optionsDiv.appendChild(btn);
+
+});
+
+speak(act.phrase);
+
+}
+
+function checkAnswer(selected){
+
+const act = activities[current];
+
+if(selected === act.answer){
+
+score++;
+
+document.getElementById("score")
+.innerText = score;
+
+document.getElementById("message")
+.innerHTML =
+"⭐ Muito bem! ⭐";
+
+speak("Parabéns! Você acertou!");
+
+createStars();
+
+setTimeout(()=>{
+
+nextActivity();
+
+},1500);
+
+}else{
+
+document.getElementById("message")
+.innerHTML =
+"❌ Tente novamente";
+
+speak("Tente novamente");
+
+}
+
+}
+
+function nextActivity(){
+
+if(current < activities.length -1){
+
+current++;
+
+loadActivity();
+
+}else{
+
+document.getElementById("message")
+.innerHTML =
+"🏆 Você completou todas as atividades!";
+
+speak("Parabéns! Você terminou o jogo!");
+
+}
+
+}
+
+function hearPhrase(){
+
+const text =
+activities[current].phrase;
+
+speak(text);
+
+}
+
+function createStars(){
+
+for(let i=0;i<20;i++){
+
+const star =
+document.createElement("div");
+
+star.classList.add("star");
+
+star.innerText = "⭐";
+
+star.style.left =
+Math.random()*100 + "%";
+
+star.style.top = "-50px";
+
+document.body.appendChild(star);
+
+setTimeout(()=>{
+star.remove();
+},3000);
+
+}
+
+}
+
+loadActivity();
+
+speak("Bem vindo ao jogo das mini frases!");
+
+</script>
+
+</body>
+</html>
